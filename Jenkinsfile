@@ -1,57 +1,34 @@
 pipeline {
-    agent any
 
-    environment {
-        IMAGE_NAME = "hostelmanagement1"
-    }
+    agent any
 
     stages {
 
-        stage('Checkout Code') {
+        stage('Fetch Code from GitHub') {
             steps {
-                echo "Cloning repository..."
-                checkout scm
+                git branch: 'master',
+                    url: 'https://github.com/shirsathrushikesh/HostelManagment1.git'
             }
         }
 
-        stage('Set up JDK and Maven') {
+        stage('Build the Code') {
             steps {
-                echo "Setting up Java and Maven..."
-                sh 'java -version'
-                sh 'mvn -version'
+                sh 'mvn clean package'
             }
         }
 
-        stage('Build with Maven') {
-            steps {
-                echo "Building project with Maven..."
-                sh 'mvn clean package -DskipTests'
-            }
-        }
-
-        stage('Run Unit Tests') {
-            steps {
-                echo "Running unit tests..."
-                sh 'mvn test'
-            }
-        }
-
-        stage('Build Docker Image') {
-            steps {
-                echo "Building Docker image..."
-                sh 'docker build -t ${IMAGE_NAME}:latest .'
-            }
-        }
-
-     
     }
 
     post {
+
         success {
-            echo '✅ Build and deployment successful!'
+            echo 'Build Successful! WAR file generated.'
         }
+
         failure {
-            echo '❌ Build or deployment failed.'
+            echo 'Build Failed! Check Console Output.'
         }
+
     }
+
 }
