@@ -1,4 +1,7 @@
 pipeline {
+    tools {
+        maven 'Maven'
+    }
 
     agent {
         label 'Slave'
