@@ -1,15 +1,13 @@
 pipeline {
-    tools {
-        maven 'Maven'
-    }
-
-    agent {
-        label 'Slave'
-    }
-
+    agent none 
+    
     stages {
 
         stage('Fetch Code from GitHub') {
+            agent {
+                label 'master'
+            }
+            
             steps {
                 git branch: 'master',
                     url: 'https://github.com/shirsathrushikesh/HostelManagment1.git'
@@ -17,7 +15,18 @@ pipeline {
         }
 
         stage('Build the Code') {
+            agent {
+                label 'Slave'
+            }
+
+            tools {
+                maven 'Maven'
+            }
+
             steps {
+                git branch: 'master',
+                    url: 'https://github.com/shirsathrushikesh/HostelManagment1.git'
+
                 sh 'mvn clean package'
             }
         }
