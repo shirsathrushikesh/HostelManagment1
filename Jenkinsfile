@@ -3,7 +3,7 @@ pipeline {
     
     stages {
 
-        stage('Fetch Code from GitHubsSS') {
+        stage('Fetch Code from GitHub') {
             agent {
                 label 'master'
             }
