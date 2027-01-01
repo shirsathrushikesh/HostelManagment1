@@ -1,48 +1,60 @@
+
 pipeline {
-    agent none 
-    
+    agent any
+
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['DEV', 'QA', 'PROD'],
+            description: 'Select deployment environment'
+        )
+
+        string(
+            name: 'APP_VERSION',
+            defaultValue: '1.0.0',
+            description: 'Enter application version'
+        )
+
+        string(
+            name: 'APP_NAME',
+            defaultValue: 'HostelManagementSystem',
+            description: 'Enter application name'
+        )
+    }
+
     stages {
 
-        stage('Fetch Code from GitHub !!!!!!!!!!') {
-            agent {
-                label 'master'
-            }
-            
+        stage('Display Project Parameters') {
             steps {
-                git branch: 'master',
-                    url: 'https://github.com/shirsathrushikesh/HostelManagment1.git'
+                echo "Environment: ${params.ENVIRONMENT}"
+                echo "Application Version: ${params.APP_VERSION}"
+                echo "Application Name: ${params.APP_NAME}"
             }
         }
 
-        stage('Build the Code') {
-            agent {
-                label 'Slave'
-            }
-
-            tools {
-                maven 'Maven'
-            }
-
+        stage('Fetch Code from GitHub') {
             steps {
-                git branch: 'master',
-                    url: 'https://github.com/shirsathrushikesh/HostelManagment1.git'
+                echo 'Source code checkout is handled by Pipeline SCM'
+            }
+        }
+
+        stage('Build Application') {
+            steps {
+                echo "Building ${params.APP_NAME}"
+                echo "Version: ${params.APP_VERSION}"
 
                 sh 'mvn clean package'
             }
         }
-
     }
 
     post {
-
         success {
-            echo 'Build Successful! WAR file generated.'
+            echo 'Hostel Management System Build Successful!'
         }
 
         failure {
             echo 'Build Failed! Check Console Output.'
         }
-
     }
-
 }
